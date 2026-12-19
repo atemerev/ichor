@@ -1,0 +1,25 @@
+# Runtime state, logs, DBs, and secrets (NEVER commit)
+state/
+oracle_state/
+secrets/
+logs/
+memory/
+models/
+*.db
+*.db-shm
+*.db-wal
+*.pt
+*.safetensors
+*.log
+*.pid
+.env
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/

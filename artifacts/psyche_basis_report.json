@@ -1,0 +1,179 @@
+{
+  "base_model": "/pool/llms/Qwen4-35B-A3B-Uncensored-DeCCP-BF16",
+  "axes": [
+    "SEEKING",
+    "CARE",
+    "PLAY",
+    "CALM",
+    "VIGILANCE",
+    "RESTLESSNESS"
+  ],
+  "layers": [
+    19,
+    23
+  ],
+  "n_pairs_per_axis": 16,
+  "layer_residual_norms": {
+    "19": 19.6509,
+    "23": 38.1256
+  },
+  "elapsed_s": 64.2,
+  "per_layer": {
+    "19": {
+      "max_offdiag_cos_raw": 0.4014,
+      "max_offdiag_cos_ortho": 1.1920928955078125e-07,
+      "raw_cos_matrix": [
+        [
+          1.0,
+          0.255,
+          0.29,
+          0.066,
+          0.401,
+          0.261
+        ],
+        [
+          0.255,
+          1.0,
+          0.28,
+          0.233,
+          0.296,
+          0.177
+        ],
+        [
+          0.29,
+          0.28,
+          1.0,
+          0.267,
+          0.187,
+          0.284
+        ],
+        [
+          0.066,
+          0.233,
+          0.267,
+          1.0,
+          0.235,
+          0.285
+        ],
+        [
+          0.401,
+          0.296,
+          0.187,
+          0.235,
+          1.0,
+          0.227
+        ],
+        [
+          0.261,
+          0.177,
+          0.284,
+          0.285,
+          0.227,
+          1.0
+        ]
+      ],
+      "raw_cv_auroc": {
+        "SEEKING": 0.9844,
+        "CARE": 0.9219,
+        "PLAY": 0.8438,
+        "CALM": 0.8906,
+        "VIGILANCE": 0.9219,
+        "RESTLESSNESS": 0.9844
+      },
+      "lowdin_retention_cos": {
+        "SEEKING": 0.9601,
+        "CARE": 0.9707,
+        "PLAY": 0.9666,
+        "CALM": 0.9735,
+        "VIGILANCE": 0.9608,
+        "RESTLESSNESS": 0.9707
+      },
+      "ortho_auroc": {
+        "SEEKING": 0.9688,
+        "CARE": 0.9688,
+        "PLAY": 0.9102,
+        "CALM": 0.9492,
+        "VIGILANCE": 0.9961,
+        "RESTLESSNESS": 0.9961
+      }
+    },
+    "23": {
+      "max_offdiag_cos_raw": 0.4173,
+      "max_offdiag_cos_ortho": 1.1920928955078125e-07,
+      "raw_cos_matrix": [
+        [
+          1.0,
+          0.337,
+          0.33,
+          0.031,
+          0.349,
+          0.233
+        ],
+        [
+          0.337,
+          1.0,
+          0.417,
+          0.311,
+          0.243,
+          0.187
+        ],
+        [
+          0.33,
+          0.417,
+          1.0,
+          0.251,
+          0.192,
+          0.278
+        ],
+        [
+          0.031,
+          0.311,
+          0.251,
+          1.0,
+          0.242,
+          0.24
+        ],
+        [
+          0.349,
+          0.243,
+          0.192,
+          0.242,
+          1.0,
+          0.081
+        ],
+        [
+          0.233,
+          0.187,
+          0.278,
+          0.24,
+          0.081,
+          1.0
+        ]
+      ],
+      "raw_cv_auroc": {
+        "SEEKING": 0.9531,
+        "CARE": 0.9688,
+        "PLAY": 0.8594,
+        "CALM": 0.8438,
+        "VIGILANCE": 0.8594,
+        "RESTLESSNESS": 0.7031
+      },
+      "lowdin_retention_cos": {
+        "SEEKING": 0.9572,
+        "CARE": 0.9519,
+        "PLAY": 0.9545,
+        "CALM": 0.9708,
+        "VIGILANCE": 0.9716,
+        "RESTLESSNESS": 0.978
+      },
+      "ortho_auroc": {
+        "SEEKING": 0.957,
+        "CARE": 1.0,
+        "PLAY": 0.9727,
+        "CALM": 0.9727,
+        "VIGILANCE": 0.9961,
+        "RESTLESSNESS": 0.9414
+      }
+    }
+  }
+}
