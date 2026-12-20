@@ -38,6 +38,30 @@ def test_exec_bash_guard_allows_readonly_inspection_and_help() -> None:
     assert not fd._touches_control_flag_for_write("ichor status")
 
 
+def test_training_pause_blocks_rollouts_and_queued_jobs(tmp_path, monkeypatch) -> None:
+    """December 8. The pause must work even with an empty conversation."""
+    flag = tmp_path / "TRAINING_PAUSED"
+    request = tmp_path / "train_request.json"
+    monkeypatch.setattr(fd, "TRAINING_PAUSED_FLAG", flag)
+    monkeypatch.setattr(fd, "TRAIN_REQUEST_FILE", request)
+
+    def unexpected_launch(*args, **kwargs):
+        raise AssertionError("A paused request reached the launcher")
+
+    monkeypatch.setattr(fd, "run_sandboxed_bash", unexpected_launch)
+    monkeypatch.setattr(fd.subprocess, "Popen", unexpected_launch)
+    flag.touch()
+    for script in ("training/expert_iter.py", "self_train.py"):
+        result = fd._exec_bash({"command": f"python3 {script}"}, approved=set())
+        assert result.startswith("[PAUSED]")
+
+    request.write_text('{"dataset": "training/datasets/example.jsonl"}', encoding="utf-8")
+    response = fd._dispatch_train_request()
+    assert response and response.startswith("[TRAIN_DISPATCH_PAUSED]")
+    flag.unlink()
+    assert fd._dispatch_train_request() is None
+
+
 def test_cli_blocks_principal_commands_in_sandbox() -> None:
     env = dict(os.environ, AUTONOMA_IN_SANDBOX="1")
     for sub in (["pause"], ["resume"], ["rollback"], ["approve", "999999"], ["reject", "999999"], ["send", "spoof"]):

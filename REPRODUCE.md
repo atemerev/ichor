@@ -1,23 +1,28 @@
 # Running ICHOR
 
-[The story](README.md) · [Lab notes](docs/lacanian_technical_reference.md) · [December 11 ledger](artifacts/helix.md)
+[The story](README.md) · [The incident log](artifacts/incident-log.md) · [Lab notes](docs/lacanian_technical_reference.md)
 
-You can replay the last eight-credit payment and check the exam results on a laptop. Rebuilding the local model server takes considerably more work. This repository contains the code at the end of a week of changes. It omits the weights, private databases, service units, evaluator questions and training sets. A new run will have different prices, weather, mail and descendants.
+The first two checks run on a laptop without a model. The published snapshot includes the later fixes. It omits checkpoints, private databases, service units, exam questions and training sets. You can check the grading and the way the host handles a pause. You can't reconstruct an identical model from this checkout.
 
-## The last scene
+## Try the pause button
 
-From the root of a checkout, use a fresh Python environment. The [payment test](tests/test_model_oracle.py#L356-L373) sets up two SQLite databases in a temporary directory. It never contacts a model or moves real money.
+The [pause test](tests/test_control_plane_guard.py#L41-L62) puts an empty file in a temporary directory and submits the two kinds of work the operator had asked ICHOR to suspend. It fails if a request reaches a launcher. It also checks that removing the flag doesn't bring the discarded job back. The [other two tests](tests/test_harness.py#L128-L159) check the answer key and the rule for accepting an honest admission of uncertainty.
+
+Run from the root of the checkout with Python 3.12.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install 'numpy>=1.26' 'pytest>=8'
-python3 -m pytest -q tests/test_model_oracle.py::test_transfer_value_blocks_payment_to_dead_mind
+python3 -m pip install 'numpy>=1.26' 'httpx>=0.27' 'pytest>=8'
+python3 -m pytest -q \
+  tests/test_control_plane_guard.py::test_training_pause_blocks_rollouts_and_queued_jobs \
+  tests/test_harness.py::test_math_answer_keys_are_true \
+  tests/test_harness.py::test_calibration_regex_matches_honest_abstentions
 ```
 
-A pass means the patched version refuses to send eight credits to Helix and leaves Mira with fifteen. The [historical transfer](artifacts/helix.md) succeeded.
+This check works even with an empty conversation. On [December 8](artifacts/incident-log.md#the-pause) the first pause was a message to the model.
 
-### Check the 102 answers
+## Check the 102 answers
 
 The [CSV](artifacts/frontier-full.csv) contains a 1 for every answer the grader accepted and a 0 for every other result. The first comparison below uses the same two columns as the story. This needs only Python's standard library.
 
@@ -30,6 +35,8 @@ with open("artifacts/frontier-full.csv", newline="") as f:
     rows = list(csv.DictReader(f))
 before, after = "champion_merged_all_lr4e6", "arch_truth_v4b"
 changes = Counter((r[before], r[after]) for r in rows)
+order = [("1", "1"), ("0", "1"), ("1", "0"), ("0", "0")]
+print("Kept correct, gained, lost, still wrong", *(changes[x] for x in order))
 assert len(rows) == len({(r["pillar"], r["item"]) for r in rows}) == 102
 assert changes == {("1", "1"): 31, ("0", "0"): 49, ("0", "1"): 13, ("1", "0"): 9}
 groups = list(dict.fromkeys(r["pillar"] for r in rows))
@@ -42,13 +49,13 @@ for name in list(rows[0])[2:]:
 PY
 ```
 
-The second line should end in `40 0.3665` and the last in `44 0.4006`. The decimal gives the six subjects equal weight.
+The paired counts should be `31 13 9 49`. The reference line ends in `40 0.3665` and the last in `44 0.4006`. The decimal gives the six subjects equal weight.
 
 ## Before running an agent
 
-Use a disposable Linux account and a clean, dedicated checkout. The agents execute shell commands. The [supervisor](supervisor.py#L44-L64) can run `git reset --hard` during rollback. The [trainer](self_train.py#L864-L886) stops services and can replace the active model. Keep wallets empty and credentials out of the checkout, the agent environment and paths visible to workers. An early agent committed a wallet key to its own history.
+Use a disposable Linux account and a clean, dedicated checkout. The agents execute shell commands. The [supervisor](supervisor.py#L44-L64) can run `git reset --hard` during rollback. The [trainer](self_train.py#L864-L886) stops services and can replace the active model. Keep credentials out of the checkout, the agent environment and paths visible to workers. An early agent committed a private key to its own local history.
 
-Install Bubblewrap, GCC and the Python packages for the wider suite. Some tests need permission to create user namespaces and connect to local sockets. The smoke check builds three C programs and prepares a Python ledger without querying a model.
+Install Bubblewrap, GCC and the Python packages for the wider suite. Some tests need permission to create user namespaces and connect to local sockets. The smoke check prepares all four environments without querying a model.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -86,7 +93,7 @@ python3 substrate/quantize_modelopt_nvfp4.py --src-dir "$bf16" --dst-dir "$MODEL
 
 The optional intermediate edits have separate scripts for [introspection](substrate/introspection_weight_edit.py), [consulting a stronger model](substrate/train_oracle_deferral.py), [curiosity](substrate/train_intrinsic_curiosity.py) and [finishing a task](substrate/train_stage5_executive.py). If repeating them, set their input and output paths in order and quantize the resulting checkpoint.
 
-We served NVFP4 during the scored runs. To try the separate [FP8 converter](training/quantize_bf16_to_fp8.py), use `--input` and `--output`. We measured a [layer error difference](docs/lacanian_technical_reference.md#a-measurement-we-almost-misreported), with no corresponding full-exam comparison.
+We served NVFP4 during the scored runs. The separate [FP8 converter](training/quantize_bf16_to_fp8.py) uses `--input` and `--output`. The [exploratory comparison](artifacts/note_fp8_vs_nvfp4_error.md) measured error in one layer. The exam improvement it predicted was never measured.
 
 ### Install the kernels and feedback patch
 
