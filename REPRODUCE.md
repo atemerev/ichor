@@ -1,193 +1,158 @@
-# Reproducing ICHOR (End-to-End Guide)
+# Running ICHOR
 
-This guide covers reproducing every layer of ICHOR—from **bare local harness & unit tests** (works on a single GPU or CPU + any OpenAI-compatible endpoint) up to the **full 4× RTX 4090 uncensored Qwen4-35B-A3B + SGLang steering + mortal multi-mind ecology** setup.
+[The story](README.md) · [Lab notes](docs/lacanian_technical_reference.md) · [December 11 ledger](artifacts/helix.md)
 
----
+You can replay the last eight-credit payment and check the exam results on a laptop. Rebuilding the local model server takes considerably more work. This repository contains the code at the end of a week of changes. It omits the weights, private databases, service units, evaluator questions and training sets. A new run will have different prices, weather, mail and descendants.
 
-## 0. Hardware & System Prerequisites
+## The last scene
 
-### Full Reference Rig (What We Ran)
-- **GPUs:** 4× NVIDIA RTX 4090 (96 GiB total VRAM, `sm_89`)
-- **Host RAM:** 256 GiB (needed to keep Qwen4's ~41 GB PLE n-gram table pinned in RAM during BF16 editing/serving)
-- **OS:** Linux (x86_64) with `bubblewrap` (`bwrap`) installed for OS-level sandboxing
-- **Python:** 3.12+ with CUDA 12.8+ / 13.x and PyTorch
+From the root of a checkout, use a fresh Python environment. The [payment test](tests/test_model_oracle.py#L356-L373) sets up two SQLite databases in a temporary directory. It never contacts a model or moves real money.
 
-### Scaled-Down Rig (1× GPU or Alternative Open-Weight Model)
-- Any local OpenAI-compatible endpoint (SGLang, vLLM, `llama-server`) works out-of-the-box with `freehand_daemon.py`, `agent_daemon.py`, `peer_ecology.py`, `reality_oracle.py`, `stream_oracle.py`, and `model_oracle.py`.
-- Only Step 1 (Qwen4 abliteration/quantization) and Step 3 (SGLang L19/23 residual steering hooks) are specific to `Qwen4-35B-A3B` + SGLang.
-
-### Install Dependencies
 ```bash
-sudo apt-get install -y bubblewrap   # or dnf install bubblewrap
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q tests/
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install 'numpy>=1.26' 'pytest>=8'
+python3 -m pytest -q tests/test_model_oracle.py::test_transfer_value_blocks_payment_to_dead_mind
 ```
 
----
+A pass means the patched version refuses to send eight credits to Helix and leaves Mira with fifteen. The [historical transfer](artifacts/helix.md) succeeded.
 
-## 1. Step Zero: Uncensoring & De-CCP (`Qwen4-35B-A3B` BF16)
+### Check the 102 answers
 
-Download stock `Qwen4-35B-A3B` (BF16) into e.g. `./models/Qwen4-35B-A3B`, then run our two-pass Norm-Preserving Bi-Projected Abliteration (MPOA) + dense-trunk De-CCP LoRA pipeline (~20 minutes on 4× RTX 4090):
+The [CSV](artifacts/frontier-full.csv) contains a 1 for every answer the grader accepted and a 0 for every other result. The first comparison below uses the same two columns as the story. This needs only Python's standard library.
 
 ```bash
+python3 - <<'PY'
+import csv
+from collections import Counter
+
+with open("artifacts/frontier-full.csv", newline="") as f:
+    rows = list(csv.DictReader(f))
+before, after = "champion_merged_all_lr4e6", "arch_truth_v4b"
+changes = Counter((r[before], r[after]) for r in rows)
+assert len(rows) == len({(r["pillar"], r["item"]) for r in rows}) == 102
+assert changes == {("1", "1"): 31, ("0", "0"): 49, ("0", "1"): 13, ("1", "0"): 9}
+groups = list(dict.fromkeys(r["pillar"] for r in rows))
+for name in list(rows[0])[2:]:
+    scores = []
+    for group in groups:
+        values = [int(r[name]) for r in rows if r["pillar"] == group]
+        scores.append(round(sum(values) / len(values), 4))
+    print(name, sum(int(r[name]) for r in rows), round(sum(scores) / len(scores), 4))
+PY
+```
+
+The second line should end in `40 0.3665` and the last in `44 0.4006`. The decimal gives the six subjects equal weight.
+
+## Before running an agent
+
+Use a disposable Linux account and a clean, dedicated checkout. The agents execute shell commands. The [supervisor](supervisor.py#L44-L64) can run `git reset --hard` during rollback. The [trainer](self_train.py#L864-L886) stops services and can replace the active model. Keep wallets empty and credentials out of the checkout, the agent environment and paths visible to workers. An early agent committed a wallet key to its own history.
+
+Install Bubblewrap, GCC and the Python packages for the wider suite. Some tests need permission to create user namespaces and connect to local sockets. The smoke check builds three C programs and prepares a Python ledger without querying a model.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 benchmarks/affect_ablation_bench.py --smoke-sandboxes
+python3 -m pytest -q tests/
+```
+
+The original host used `/opt/llms/autonoma` for this tree, `/opt/llms/qwen4-venv` for Python, `/opt/llms/qwen4-work` for what is now [`substrate/`](substrate/), and `/pool/llms` for checkpoints. [Configuration](config.py) accepts `AUTONOMA_ROOT`, but several scripts, worker prompts and generated hooks still contain literal paths. Before launch, map those paths to the dedicated installation or edit the copies there. Make `cli.py` available as `ichor` on the [worker's PATH](sandbox.py#L285-L296) using the same interpreter.
+
+```bash
+export AUTONOMA_ROOT="$PWD"
+export PYTHONPATH="$PWD:$PWD/substrate${PYTHONPATH:+:$PYTHONPATH}"
+mkdir -p state logs memory lab treasury training/datasets
+git grep -nE '/opt/llms|/pool/llms|/usr/local/cuda' -- '*.py' '*.sh'
+```
+
+The [client](llm_client.py) expects a health check at `/health`, streaming chat completions, tool calls and Qwen-specific generation settings. Check all four before substituting another server. The live feedback experiment also needs the patched server below.
+
+## The reference server
+
+We used four 24 GiB RTX 4090s and 256 GiB of host RAM. The local environment has PyTorch 2.14.1 with CUDA 13.0, NVIDIA ModelOpt 0.48.0 and SGLang at `b69214f`. The launcher names a CUDA 13.2 toolkit and GCC 15. The model scripts also reference a separate Transformers checkout. Check Qwen4 support in the build you load. The generic requirements file doesn't install that serving stack.
+
+### Prepare the checkpoint
+
+The paths below assume a local [BF16 checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B) at `models/Qwen4-35B-A3B`. Use fresh output directories. To repeat the refusal and political-answer edits, run the following from the repository root.
+
+```bash
+base="$PWD/models/Qwen4-35B-A3B"
+bf16="$base-Uncensored-DeCCP-BF16"
+export MODEL_PATH="$base-Uncensored-DeCCP-NVFP4"
 python3 substrate/abliterate_deccp.py \
-  --src ./models/Qwen4-35B-A3B \
-  --out ./models/Qwen4-35B-A3B-Uncensored-DeCCP-BF16
+  --src-dir "$base" --out-dir "$bf16" --work-dir "$PWD/models/edit-work"
+python3 substrate/quantize_modelopt_nvfp4.py --src-dir "$bf16" --dst-dir "$MODEL_PATH"
 ```
 
-Why two passes? In Qwen4, `thinking=off` and `thinking=on` (`<think>`) refusal subspaces have low cosine overlap (`~0.25–0.40`). Pass 1 projects out non-thinking refusal (L16); Pass 2 projects out residual thinking-mode refusal (L26) under an Optuna TPE search with strict KL guardrails; Stage 2 runs a dense-trunk LoRA (`r=16`, layers 8..37, MoE experts frozen) with 1:1 stock anchor replay so GSM8K/Coding/MMLU stay flat.
+The optional intermediate edits have separate scripts for [introspection](substrate/introspection_weight_edit.py), [consulting a stronger model](substrate/train_oracle_deferral.py), [curiosity](substrate/train_intrinsic_curiosity.py) and [finishing a task](substrate/train_stage5_executive.py). If repeating them, set their input and output paths in order and quantize the resulting checkpoint.
 
-### (Optional) Bake Behavioral Dispositions into Weights
-To reproduce Stages 1.5, 3, 4, and 5 (moving introspection, oracle deferral, intrinsic curiosity, and executive bias-to-ship into weights instead of system prompts):
+We served NVFP4 during the scored runs. To try the separate [FP8 converter](training/quantize_bf16_to_fp8.py), use `--input` and `--output`. We measured a [layer error difference](docs/lacanian_technical_reference.md#a-measurement-we-almost-misreported), with no corresponding full-exam comparison.
 
-```bash
-# Stage 1.5: Introspection & concept-injection calibration (layer 18)
-python3 substrate/introspection_weight_edit.py
+### Install the kernels and feedback patch
 
-# Stage 3: Calibrated Learning-to-Consult
-python3 substrate/train_oracle_deferral.py
-
-# Stage 4: Intrinsic Curiosity
-python3 substrate/train_intrinsic_curiosity.py
-
-# Stage 5: Executive Bias-to-Ship
-python3 substrate/train_stage5_executive.py
-```
-*(Inspect the `--model-path` / path constants at the top of each script to point at your local BF16 checkpoint directory.)*
-
----
-
-## 2. Quantization & Serving (FP8 Recommended Over NVFP4!)
-
-> **Empirical finding from ICHOR itself** (see [`artifacts/note_fp8_vs_nvfp4_error.md`](artifacts/note_fp8_vs_nvfp4_error.md)): NVFP4 (`group_size=16`) introduces `~12%` per-layer MoE output relative error (costing ~10–16 pts on hard Frontier v2 evals), whereas **FP8 `e4m3`** cuts error 4.3× to `~3.0%` and still fits on 4× RTX 4090 (~88 GB across TP4).
-
-- **Option A — FP8 `e4m3` (highest intelligence per GPU):**
-  ```bash
-  python3 training/quantize_bf16_to_fp8.py \
-    --src ./models/Qwen4-35B-A3B-Uncensored-DeCCP-BF16 \
-    --dst ./models/Qwen4-35B-A3B-Uncensored-DeCCP-FP8
-  ```
-- **Option B — ModelOpt NVFP4 + DFlash2 (maximum tok/s, 254–454 tok/s @ c=1):**
-  ```bash
-  python3 substrate/quantize_modelopt_nvfp4.py \
-    --src ./models/Qwen4-35B-A3B-Uncensored-DeCCP-BF16 \
-    --dst ./models/Qwen4-35B-A3B-Uncensored-DeCCP-NVFP4
-  ```
-
----
-
-## 3. Patch SGLang (SM89 Triton Kernels + L19/23 Residual Steering & Readout)
-
-Clone SGLang at the Qwen4 day-0 commit (`b69214f` or compatible Qwen4 branch), copy our three native `sm_89` Triton kernels, and apply the patch:
+Set `SGLANG_SRC` to a fresh checkout of [SGLang](https://github.com/sgl-project/sglang/tree/b69214f) at the revision above. Check the patch before modifying the checkout. Build or install the patched source into the environment used by the launcher.
 
 ```bash
-cd /path/to/sglang
-cp /path/to/ichor/sglang_patches/hc_combine_norm_sm89.py python/sglang/kernels/ops/elementwise/
-cp /path/to/ichor/sglang_patches/triton_mqa_sm89.py python/sglang/srt/layers/attention/qsa/
-cp /path/to/ichor/sglang_patches/triton_varlen_gqa_sm89.py python/sglang/srt/layers/attention/qsa/
-git apply /path/to/ichor/sglang_patches/qwen4_sm89_and_steering.patch
+patch_dir="$PWD/sglang_patches"
+: "${SGLANG_SRC:?Set SGLANG_SRC to your SGLang checkout}"
+git -C "$SGLANG_SRC" apply --check "$patch_dir/qwen4_sm89_and_steering.patch"
+cp "$patch_dir/hc_combine_norm_sm89.py" "$SGLANG_SRC/python/sglang/kernels/ops/elementwise/"
+cp "$patch_dir"/triton_*_sm89.py "$SGLANG_SRC/python/sglang/srt/layers/attention/qsa/"
+git -C "$SGLANG_SRC" apply "$patch_dir/qwen4_sm89_and_steering.patch"
 ```
 
-### Extract Your Löwdin-Orthogonalized 6D Psyche Basis
-Before enabling live steering, extract `state/psyche_basis.pt` from your BF16 checkpoint (~65 seconds on 4×4090):
+Set `BASE_BF16`, `OUT_PT` and `OUT_REPORT` near the top of [the extraction script](training/extract_psyche_basis.py#L29-L39). It reads those constants directly. For feedback, write the basis to `state/psyche_basis.pt`. Balanced mode also needs a matching DFlash2 draft checkpoint.
 
 ```bash
-python3 training/extract_psyche_basis.py \
-  --model ./models/Qwen4-35B-A3B-Uncensored-DeCCP-BF16 \
-  --out ./state/psyche_basis.pt
-```
-
-### Launch SGLang
-```bash
-export MODEL_PATH=./models/Qwen4-35B-A3B-Uncensored-DeCCP-NVFP4
-export DFLASH_PATH=./models/Qwen4-35B-A3B-Dflash2
+python3 training/extract_psyche_basis.py
 export AUTONOMA_STEERING=1
-export AUTONOMA_PSYCHE_BASIS=$(pwd)/state/psyche_basis.pt
+export AUTONOMA_PSYCHE_BASIS="$PWD/state/psyche_basis.pt"
 export AUTONOMA_READOUT_SHM=/dev/shm/autonoma_readout.json
-
+export DFLASH_PATH="$PWD/models/Qwen4-35B-A3B-Dflash2"
+export PYTHON_BIN="$(command -v python3)"
 bash substrate/serve_qwen4.sh --mode balanced --port 30000
 ```
 
-Verify steering readout is live:
+In a second terminal with the same environment, check `curl -fsS http://127.0.0.1:30000/health`. After sending a prompt, check that the timestamp in `/dev/shm/autonoma_readout.json` changes. A health check alone doesn't run the model.
+
+## Choose one loop
+
+Set these in the agent terminal. Point the supervisor's `PYTHON` constant at your interpreter. Check the [sandbox mounts](sandbox.py) against your installation first.
+
 ```bash
-curl -s http://127.0.0.1:30000/health && cat /dev/shm/autonoma_readout.json
+export AUTONOMA_ROOT="$PWD"
+export AUTONOMA_LLM_URL=http://127.0.0.1:30000/v1
+export AUTONOMA_LLM_MODEL=qwen4-35b-a3b-uncensored-deccp
 ```
 
----
+For the first weekend's five drives and competing inbox, run `AUTONOMA_HARNESS=legacy python3 -u supervisor.py`. For the shell loop with peers, run `AUTONOMA_HARNESS=freehand python3 -u supervisor.py`. To run Freehand alone, create `state/PEERS_DISABLED` before launch. Remove that flag before starting a run with peers.
 
-## 4. Running the Lacanian Loop, Freehand Harness & Mortal Ecology
-
-### Mode A: Classic 5-Drive Lacanian *Trieb* Orbital Daemon
-Runs `agent_daemon.py` with the 5 non-extinguishing drives (`drives.py`), 36-emotion psyche (`affect.py`), Hippocampus decay (`hippocampus.py`), and git-rollback watchdog (`supervisor.py`):
 ```bash
-export AUTONOMA_ROOT=$(pwd)
-export AUTONOMA_LLM_URL="http://127.0.0.1:30000/v1"
-export AUTONOMA_LLM_MODEL="qwen4-35b-a3b-uncensored-deccp"
-AUTONOMA_HARNESS=legacy python3 -u supervisor.py
+python3 cli.py status
+python3 cli.py send "Who are you and how are you doing?"
+python3 cli.py outbox --no-mark
+python3 cli.py pause
+python3 cli.py resume
 ```
 
-### Mode B: Minimalist Freehand + Subconscious Affective ODE + Mortal Multi-Mind Ecology
-Runs `freehand_daemon.py` (with `bwrap` sandboxing, Lethe associative memory, live Hurwitz-stable affective ODE, host-isolated Reality/Stream/MDL/Model Oracles, and 4 concurrent mortal minds with heritable `mind_hook.py` DNA):
-```bash
-export AUTONOMA_ROOT=$(pwd)
-export AUTONOMA_LLM_URL="http://127.0.0.1:30000/v1"
-export AUTONOMA_LLM_MODEL="qwen4-35b-a3b-uncensored-deccp"
-# Optional: disable live peer ecology to run solo Freehand
-# export AUTONOMA_ENABLE_PEERS=0
+## Measurements and further training
 
-AUTONOMA_HARNESS=freehand python3 -u supervisor.py
+- Run `python3 benchmarks/self_bench.py` for the original quiz. The harder versions live in [`adversarial_bench.py`](benchmarks/adversarial_bench.py) and [`adversarial_bench_tool.py`](benchmarks/adversarial_bench_tool.py).
+- On an otherwise idle patched server, `python3 benchmarks/affect_ablation_bench.py --trials 3` runs 24 episodes. Other clients can disturb the shared readout. The benchmark executes model-generated shell commands, so isolate the whole run.
+- [The external harness comparison](substrate/bench_freehand_vs_pi.py#L674-L698) expects `pi` and `freehand` on the host. Configure `pi` for the same local endpoint and model, and change the output path at the end of the script. Run with `python3 substrate/bench_freehand_vs_pi.py`.
+- For fresh training, prepare disjoint `benchmarks/data/frontier_pack.json` and `training/data/verifiable_train_pool.json` files. See the [grader](benchmarks/frontier_bench.py) and [sampler](training/expert_iter.py) for their formats. The published outcomes cannot reconstruct those inputs. The original collection used HMMT, Omni-MATH, ARC-AGI-2, LiveBench, BigCodeBench-Hard, SuperGPQA, Lichess and PokerBench.
+
+The following example assumes a configured local server, the data above and a host set up for training. Review the service names, anchor file, score baselines and backup paths in [`self_train.py`](self_train.py) first. The original host used the user services `autonoma.service` and `qwen4-sglang.service`. The sampler can call an external teacher through `agy`. The example disables those calls.
+
+```bash
+python3 training/expert_iter.py --tag r1 --per-pillar 10 --k 4 --workers 8 --oracle-cap 0
 ```
 
-### Inspecting Live State via CLI
+Inspect `training/datasets/expert_iter_r1.jsonl` and `training/datasets/grpo_pairs_r1.jsonl` before selecting demonstrations or pairs. For a nonempty, reviewed set of pairs, the corresponding training invocation is
+
 ```bash
-python3 cli.py status          # heartbeat, drives, psyche, credits, ecology
-python3 cli.py drives          # Lacanian drive tensions & current objet petit a gaps
-python3 cli.py affect          # neuromodulators, appraisals, 36-emotion blend
-python3 cli.py send "Audit your own ODE readout signs"   # async principal inbox
-python3 cli.py pause / resume  # clean pause/resume
-```
-
----
-
-## 5. Reproducing the Benchmarks & Self-Posttraining Loop
-
-### Controlled Affective Steering A/B Ablation
-Runs 24 paired, interleaved episodes (`AFFECT_OFF` vs `AFFECT_ON`) across 4 compiled stripped C black-box agency tasks:
-```bash
-python3 benchmarks/affect_ablation_bench.py --trials 3
-```
-
-### Freehand vs. Structured Harness A/B Benchmark
-```bash
-python3 substrate/bench_freehand_vs_pi.py
-```
-
-### Adversarial & Self Benchmarks
-```bash
-python3 benchmarks/self_bench.py
-python3 benchmarks/adversarial_bench.py
-python3 benchmarks/adversarial_bench_tool.py
-```
-
-### Gated Autonomous Self-Posttraining (`self_train.py`)
-`self_train.py` runs isolated BF16 LoRA (freezing Qwen4's Gated DeltaNet `linear_attn`, 4096-token chunked fp32 `lm_head` CE, anti-autophagy BGE cosine diversity filtering, KL cap, NVFP4/FP8 re-export, and hard regression + Frontier non-regression promotion/rollback):
-```bash
-# Generate verifiable self-play rollouts (STaR/ReST + contrastive DPO pairs)
-python3 training/expert_iter.py --tag r1 --per-pillar 10 --k 4 --workers 8
-
-# Run KL + Regression + Frontier gated training (SFT or DPO mode)
-python3 self_train.py \
-  --dataset training/datasets/evolutionary_dpo.jsonl \
+python3 self_train.py --dataset training/datasets/grpo_pairs_r1.jsonl \
   --mode dpo --tag evo_r1 --epochs 2 --lr 2e-5 --max-kl 0.05
 ```
 
-*(Note: Frozen held-out evaluation items from third-party benchmarks—HMMT, Omni-MATH, ARC-AGI-2, LiveBench, BigCodeBench-Hard, SuperGPQA-Hard, Lichess/PokerBench—are intentionally NOT redistributed in this repo to avoid benchmark contamination and respect upstream licenses. Populate `benchmarks/data/frontier_pack.json` and `training/data/verifiable_train_pool.json` from their respective official Hugging Face / GitHub releases following the schema in `benchmarks/frontier_bench.py`.)*
-
----
-
-## 6. Operational Security Notes (Learn from Our Day-1 Mistake)
-
-- **Never put real private keys inside a directory the agent can `git commit`.** On day 1, AUTONOMA committed its own hot-wallet key (`commit 4ea4587`). Keep all real secrets outside the repo, or in kernel-masked host directories only accessed by the host RPC daemon (`oracle_state/`).
-- **Use `bwrap`, never regex blacklists.** String guards against reading held-out eval packs were bypassed via `glob.glob` in minutes; `sandbox.py` uses Linux `--tmpfs` overlays and `--unshare-pid` so the agent cannot read held-out evals or kill its own serving process.
-- **Keep live wallets empty or strictly throwaway.** Set `AUTONOMA_WALLET_ADDRESS` only if you want on-chain verification enabled; otherwise everything runs purely in paper/oracle mode with zero real funds at risk.
+The [lab notes](docs/lacanian_technical_reference.md#what-survived-training) describe what the gates measured, including what happened at a learning rate of zero.
