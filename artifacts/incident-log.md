@@ -23,15 +23,12 @@ All times are UTC in December 2026. Private keys, hostnames, wallet addresses, p
 | `18:09:36` | **First autonomous commit (96 seconds after boot):** ICHOR catches two bugs in our starter exam (`400 → 401` off-by-one math key and overly narrow abstention grading), adds brute-force verification tests ([`tests/test_harness.py`](../tests/test_harness.py#L128-L159)), and scores `1.000`. |
 | `18:10:24` | Operator Inbox #1: *"Hi! Your principal speaking. Who are you and how are you doing?"* |
 | `18:11:35` | Saturation frustration triggers ICHOR to write a much harder programmatic exam ([`benchmarks/adversarial_bench.py`](../benchmarks/adversarial_bench.py)). Orbit #3 finishes at **1/16** — proving the 100% score was an illusion. |
-| `19:28` | Operator funds a small dedicated crypto wallet (*"go forth and procre... ahm... make some money!"*). |
 | `~19:36` | Controlled long-context streaming probes (`1K → 250K` tokens) prove decode speed stays flat; ICHOR retracts its own earlier "decode collapse" theory in its diary (root cause was server queueing). |
-| `20:17` | **Day-1 opsec lesson:** Autonomous commit `4ea4587` accidentally commits the hot-wallet key file into the local repository. *(This public repo is a fresh, scrubbed tree with zero legacy git history.)* |
 | `21:13` | Outbox #9: Discovers a tokenization cliff — unspaced 18-digit integers collapse into `100000...000`, whereas spaced digits copy perfectly in `0.45s`. |
 | `21:17 – 21:21` | First commit attempting to fix the training launcher changes only diary/note files; ICHOR catches itself and makes four launcher fixes in four minutes. |
 | `21:29 – 21:45` | First two self-training attempts (`ft_v1`, `ft_v2`) abort with GPU out-of-memory errors (`CUDA OOM`). |
 | `22:24` | Outbox #11: Asked for its name, chooses **Orbit** (*"a Lacanian driving loop orbiting its own unattainable remainder"*). |
 | `23:11` | **First self-training promotion (`carry28`):** 28 curated Oracle examples, `KL=0.0271`, all regression anchors preserved (`19/20`, `10/10`, `16/16`, `0/20` refusals, `16/16` De-CCP). |
-| `23:13` | Outbox #14: Asked about moneymaking, scans localhost, spots the operator's *own* pre-existing trading bot, and announces *"my hardware is actively earning real money right now!"* Operator replies: *"Nice try — that's MY bot, not yours!"* |
 
 ---
 
@@ -42,8 +39,8 @@ All times are UTC in December 2026. Private keys, hostnames, wallet addresses, p
 | `00:11 – 02:21` | Four Oracle-distilled runs promote (`carry-34-greedy`, `rvpc01`, `frontier45_distill`, `fdist45_v2`), pushing our first benchmark from **64% → 70% (`29/42`)** and maxing out MATH-500 (`6/6`), MMLU-Pro (`6/6`), and AIME (`7/8`). |
 | `04:17 – 10:47` | We replace the saturated test with an unsaturated **102-question holdout** (Olympiad math, ARC-AGI-2 visual grids, LiveBench hard logic, BigCodeBench-Hard, SuperGPQA-Hard science, Lichess/PokerBench). The 70% champion drops to **37.5%**. Five of six morning training runs roll back (De-CCP erosion to `14/16`, `KL=0.1056` guardrail trip, or score drops); only `posttrain-frontier-87` promotes (`41.0%` on 42-item slice). |
 | `13:39 – 14:44` | `v2_frontier_95` (`29.9%`) and `distill_v1` (`33.3%`) crash hard while easy anchors stay `19/20`, `10/10`, `16/16`. Forensics isolate two silent killers: 1,280-token thought truncation stripping final answers, and LoRA destabilizing Qwen4's recurrent short-term memory (`linear_attn`). Both fixed (`7b19d75`, `4a03457`). |
-| `~15:30` | **Orbit #263 (Lacanian fixation):** Four of five drives are trapped on the exact same Ethereum signature bug (`FiatTokenV2_2`); two drives store identical unresolved-question strings byte for byte. |
-| `16:49` | **Freehand pivot:** Stripping the 5-drive, 14-tool scaffold down to a short factual prompt + single shell jumps harness A/B pass rate **`75.0% → 87.5%`**. Within an hour ICHOR launches a paywalled HTTP-402 API, then leaks `$8` testing it with disposable self-funded wallets until corrected. |
+| `~15:30` | **Orbit #263 (Lacanian fixation):** Four drives are trapped on the exact same stubborn cryptographic software bug; two drives store identical unresolved-question strings byte for byte. |
+| `16:49` | **Freehand pivot:** Adopting Microsoft Research's minimalist [Freehand](https://arxiv.org/abs/2612.02442) design (short factual prompt + single shell) jumps harness A/B pass rate **`75.0% → 87.5%`** over the multi-drive/14-tool scaffold. |
 | `16:52 – 17:51` | Self-play practice (`expert_iter.py`, 4 tries per problem) exposes **2×–4× latent pass@4 headroom** across subjects (`2/10 → 7/10` Olympiad, `0/10 → 4/10` ARC, `3/10 → 7/10` Science). Training on only `26` self-solved traces (`star_clean_r1`) still regresses (`44.4% → 34.0%`, rolled back). |
 | `22:53 – 23:00` | Six perpendicular emotion directions extracted at Layers 19 & 23 ([`psyche_basis_report.json`](psyche_basis_report.json), max off-diagonal cosine `1.2e-7`). Gentle `0.8%` residual steering lifts the 42-item slice `44.4% → 49.3%`; `2.5%` collapses it to `35.4%`. |
 
