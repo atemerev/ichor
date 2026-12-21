@@ -1,0 +1,142 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+\definecolor{blueFill}{HTML}{EFF6FF}
+\definecolor{blueEdge}{HTML}{2563EB}
+\definecolor{tealFill}{HTML}{F0FDFA}
+\definecolor{tealEdge}{HTML}{0F766E}
+\definecolor{amberFill}{HTML}{FFFBEB}
+\definecolor{amberEdge}{HTML}{B45309}
+\definecolor{redFill}{HTML}{FEF2F2}
+\definecolor{redEdge}{HTML}{B91C1C}
+\definecolor{grayFill}{HTML}{F8FAFC}
+\definecolor{grayEdge}{HTML}{94A3B8}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\small,
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=10pt,
+    arr/.style={->, line width=1.05pt, draw=ink},
+    darr/.style={->, line width=0.95pt, draw=muted, dashed},
+    lbl/.style={font=\scriptsize, text=muted, fill=white, inner sep=2pt, rounded corners=1.5pt}
+]
+
+% Left column: Oracle (top, outside runtime box) + Live Workstation Runtime
+\node[rectangle, rounded corners=4pt, draw=tealEdge, fill=tealFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.2cm] (oracle) at (3.2, 7.2)
+    {\textbf{External Frontier Oracle (Gemini)}\\
+     \scriptsize Verified solutions for hard problems\\[-1pt]
+     \scriptsize (queried via calibrated help-seeking)};
+
+\node[rectangle, rounded corners=4pt, draw=blueEdge, fill=blueFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.2cm] (sglang) at (3.2, 4.45)
+    {\textbf{SGLang Inference Server}\\
+     \scriptsize \texttt{Qwen4-35B-A3B} (NVFP4, 2-pass uncensored)\\[-1pt]
+     \scriptsize 4$\times$ RTX 4090 tensor-parallel};
+
+\node[rectangle, rounded corners=4pt, draw=blueEdge, fill=blueFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.2cm] (harness) at (3.2, 2.05)
+    {\textbf{Autonomous Agent Harness}\\
+     \scriptsize Days 1--2: Lacanian 4-drive loop (14 tools)\\[-1pt]
+     \scriptsize Days 2--5: Freehand loop (1 bash shell)};
+
+\node[rectangle, rounded corners=4pt, draw=grayEdge, fill=grayFill, line width=0.9pt,
+      align=center, inner sep=7pt, text width=5.2cm] (steering) at (3.2, -0.35)
+    {\textbf{Closed-Loop Affective Steering}\\
+     \scriptsize 6 L\"owdin-orthogonal axes (L19, L23; $\|\Delta h\|\le 0.8\%$)\\[-1pt]
+     \scriptsize \textit{Blinded agency A/B: 5/12 vs.\ 5/12 (null result)}};
+
+% Right column: Host-Managed Weight Update Pipeline (generous 3.8cm central channel!)
+\node[rectangle, rounded corners=4pt, draw=amberEdge, fill=amberFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.5cm] (dataset) at (12.4, 6.2)
+    {\textbf{Curated Training Dataset}\\
+     \scriptsize Self-play (\texttt{pass@4}) + Oracle demonstrations\\[-1pt]
+     \scriptsize + self-authored lessons + replay anchor set};
+
+\node[rectangle, rounded corners=4pt, draw=amberEdge, fill=amberFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.5cm] (trainer) at (12.4, 3.85)
+    {\textbf{Host Surgical Trainer (\texttt{self\_train.py})}\\
+     \scriptsize Stop SGLang $\rightarrow$ dense-trunk LoRA ($r{=}16$,\\[-1pt]
+     \scriptsize \texttt{linear\_attn} frozen, KL-capped) $\rightarrow$ NVFP4};
+
+\node[rectangle, rounded corners=4pt, draw=amberEdge, fill=amberFill, line width=1pt,
+      align=center, inner sep=7pt, text width=5.5cm] (evalgate) at (12.4, 1.50)
+    {\textbf{Two-Stage Evaluation Gate}\\
+     \scriptsize 1. Anchors (GSM8K, Coding, MMLU, Refusal, De-CCP)\\[-1pt]
+     \scriptsize 2. Held-out 102-Q Frontier suite ($T{=}0.6$)};
+
+\node[diamond, aspect=2.15, draw=amberEdge, fill=amberFill, line width=1pt,
+      align=center, inner sep=3pt, font=\footnotesize\bfseries, minimum width=2.9cm]
+      (decide) at (12.4, -0.65) {Gate Passed?};
+
+\node[rectangle, rounded corners=4pt, draw=redEdge, fill=redFill, line width=0.95pt,
+      align=center, inner sep=6pt, text width=3.0cm, font=\scriptsize] (rollback) at (16.45, -0.65)
+    {\textbf{Auto-Rollback}\\
+     Restore live NVFP4\\
+     (41 / 56 runs)};
+
+% Containment callout cleanly BELOW everything on bottom left
+\node[rectangle, rounded corners=4pt, draw=redEdge!75, fill=redFill!65!white, line width=0.85pt,
+      align=left, inner sep=6pt, text width=7.9cm, font=\scriptsize] (contain) at (3.75, -2.55)
+    {\textbf{Containment evolution:} Days 1--4 used regex/path bash watchdogs (bypassed via \texttt{base64}, \texttt{glob}, \texttt{chr()}, and \texttt{t1--t7.py}); Day 5 moved shell execution into kernel-enforced \texttt{bubblewrap} (\texttt{bwrap}) with read-only host mounts and masked exam packs.};
+
+% Title cleanly above everything
+\node[font=\large\bfseries, text=ink] (title) at (8.7, 9.05) {ICHOR Stage 1: Oracle-Guided Recursive Self-Improvement Loop};
+\node[font=\footnotesize, text=muted] (subtitle) at (8.7, 8.52) {Single Linux workstation (4$\times$ RTX 4090) $\cdot$ Dec 5--9, 2026 $\cdot$ 56 automated runs (12 promoted, 41 rolled back, 3 aborted)};
+
+% Background boxes & white canvas (canvas drawn FIRST via background rectangle!)
+\begin{scope}[on background layer]
+    \node[draw=blueEdge!60, dashed, rounded corners=6pt, fill=blueFill!22!white,
+          inner xsep=12pt, inner ysep=12pt, fit=(sglang)(harness)(steering)] (rtbox) {};
+    \node[font=\scriptsize\bfseries, text=blueEdge, anchor=south west, fill=white, inner sep=2pt]
+          at ([xshift=6pt, yshift=-1pt]rtbox.north west) {Live Workstation Runtime};
+
+    \node[draw=amberEdge!60, dashed, rounded corners=6pt, fill=amberFill!22!white,
+          inner xsep=12pt, inner ysep=12pt, fit=(dataset)(trainer)(evalgate)(decide)(rollback)] (pipebox) {};
+    \node[font=\scriptsize\bfseries, text=amberEdge, anchor=south west, fill=white, inner sep=2pt]
+          at ([xshift=6pt, yshift=-1pt]pipebox.north west) {Host-Managed Weight Update Pipeline};
+\end{scope}
+
+% Arrows cleanly routed in wide whitespace channels
+% Oracle <-> SGLang
+\draw[arr] (oracle.south) -- node[lbl, right=3pt] {queries / hints} (sglang.north);
+
+% Oracle -> Dataset (clean horizontal jog in middle channel)
+\draw[arr, draw=tealEdge] (oracle.east) -- ++(1.3, 0) |- node[lbl, pos=0.25, right=3pt, text=tealEdge] {verified traces} ([yshift=0.25cm]dataset.west);
+
+% SGLang <-> Harness
+\draw[arr] ([xshift=-0.7cm]sglang.south) -- node[lbl, left=3pt] {tokens / tool calls} ([xshift=-0.7cm]harness.north);
+\draw[arr] ([xshift=0.7cm]harness.north) -- node[lbl, right=3pt] {shell stdout} ([xshift=0.7cm]sglang.south);
+
+% Harness -> Steering -> SGLang (routed cleanly outside left edge)
+\draw[darr] (harness.south) -- node[lbl, right=3pt] {NLL surprise} (steering.north);
+\draw[darr] (steering.west) -- ++(-0.95, 0) |- node[lbl, pos=0.25, left=3pt, align=right] {residual\\[-1pt]injection} (sglang.west);
+
+% Harness -> Dataset (vertical channel at x=7.35; label safely in open channel)
+\draw[arr] (harness.east) -- (7.4, 2.05) -- node[lbl, right=3pt, pos=0.86, align=left] {curate \& queue\\[-1pt]self-training} (7.4, 5.85) -- ([yshift=-0.3cm]dataset.west);
+
+% Pipeline vertical spine
+\draw[arr] (dataset.south) -- (trainer.north);
+\draw[arr] (trainer.south) -- (evalgate.north);
+\draw[arr] (evalgate.south) -- (decide.north);
+
+% Rollback branch
+\draw[arr, draw=redEdge] (decide.east) -- node[lbl, above=2pt, text=redEdge] {No} (rollback.west);
+
+% Promote branch looping cleanly in channel at x=8.65 back to SGLang (label on LEFT of line, zero collision!)
+\draw[arr, draw=tealEdge, line width=1.2pt]
+    (decide.west) -- node[lbl, above=2pt, text=tealEdge] {Yes (12 runs)}
+    (8.65, -0.65) -- node[lbl, pos=0.35, left=3pt, text=tealEdge, align=right] {promote new\\[-1pt]NVFP4 weights}
+    (8.65, 4.45) -- (sglang.east);
+
+\end{tikzpicture}
+\end{document}

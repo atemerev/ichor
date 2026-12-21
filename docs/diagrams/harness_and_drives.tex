@@ -1,0 +1,131 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,backgrounds,calc,fit}
+
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+\definecolor{blueFill}{HTML}{EFF6FF}
+\definecolor{blueEdge}{HTML}{2563EB}
+\definecolor{tealFill}{HTML}{F0FDFA}
+\definecolor{tealEdge}{HTML}{0F766E}
+\definecolor{amberFill}{HTML}{FFFBEB}
+\definecolor{amberEdge}{HTML}{B45309}
+\definecolor{redFill}{HTML}{FEF2F2}
+\definecolor{redEdge}{HTML}{B91C1C}
+\definecolor{grayFill}{HTML}{F8FAFC}
+\definecolor{grayEdge}{HTML}{94A3B8}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\small,
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=10pt,
+    nodebox/.style={
+        rectangle, rounded corners=4pt, draw=#1, fill=#1!10!white,
+        line width=0.9pt, align=center, inner sep=5.5pt
+    },
+    arr/.style={->, line width=0.95pt, draw=ink},
+    lbl/.style={font=\scriptsize, text=muted, fill=white, inner sep=1.8pt}
+]
+
+% ================= PANEL A (LEFT, centered around x = 4.2) =================
+\node[font=\small\bfseries, text=amberEdge, align=center] (hdrA) at (4.2, 7.65)
+    {A. Days 1--2: Structured Lacanian Drive Loop (14 Tools)};
+
+% Four permanent drives in a clean horizontal row
+\node[nodebox=amberEdge, text width=1.72cm, minimum height=0.9cm, font=\scriptsize] (d1) at (1.10, 6.55) {\textbf{Self-}\\Understanding};
+\node[nodebox=amberEdge, text width=1.72cm, minimum height=0.9cm, font=\scriptsize] (d2) at (3.16, 6.55) {\textbf{Self-}\\Improvement};
+\node[nodebox=amberEdge, text width=1.72cm, minimum height=0.9cm, font=\scriptsize] (d3) at (5.24, 6.55) {\textbf{Curiosity}\\\& Learning};
+\node[nodebox=amberEdge, text width=1.72cm, minimum height=0.9cm, font=\scriptsize] (d4) at (7.30, 6.55) {\textbf{Innovation}\\(New Tools)};
+
+% Drive scheduler box cleanly BELOW drives
+\node[rectangle, rounded corners=4pt, draw=grayEdge, fill=white, inner sep=6pt,
+      text width=7.75cm, align=left, font=\scriptsize, below=0.52cm of $(d2.south)!0.5!(d3.south)$] (floor)
+    {\textbf{Non-extinguishing drive scheduler (\textit{Trieb}):}\\[2pt]
+     $\bullet$ Tension rises logarithmically when idle; floor strictly bounded at $T_{\min}=0.35$.\\
+     $\bullet$ Completing a task cannot zero tension; triggers saturation frustration.\\
+     $\bullet$ Semantic repetition penalty attempts to rotate attention across drives.};
+
+% Arrows from drives down to scheduler
+\foreach \d in {d1,d2,d3,d4} {
+    \draw[arr, draw=amberEdge] (\d.south) -- (floor.north -| \d.south);
+}
+
+% Orbit execution & Remainder cleanly BELOW scheduler
+\node[nodebox=blueEdge, text width=3.1cm, font=\scriptsize, below=0.72cm of floor.south west, anchor=north west] (orbit)
+    {\textbf{Execute Orbit}\\14 specialized tools\\+ 36-emotion prompt};
+\node[nodebox=blueEdge, text width=3.1cm, font=\scriptsize, below=0.72cm of floor.south east, anchor=north east] (rem)
+    {\textbf{Emit Remainder}\\Formulate sharper\\unanswered question};
+
+\draw[arr] (floor.south -| orbit.north) -- node[lbl, left=2pt] {select drive} (orbit.north);
+\draw[arr] (orbit.east) -- node[lbl, above=2pt] {results} (rem.west);
+\draw[arr] (rem.north) -- node[lbl, right=2pt] {update tension} (floor.south -| rem.north);
+
+% Outcome A cleanly BELOW orbit/remainder
+\node[rectangle, rounded corners=4pt, draw=redEdge!75, fill=redFill, line width=0.85pt,
+      text width=7.75cm, align=left, font=\scriptsize, inner sep=6pt,
+      below=0.55cm of $(orbit.south)!0.5!(rem.south)$] (outA)
+    {\textbf{Observed outcome:}\\[2pt]
+     $\bullet$ \textbf{Early success:} Corrected exam bug in 96\,s; built adversarial 1/16 suite.\\
+     $\bullet$ \textbf{Degeneration (Orbit \#263):} 4 drives collapsed onto the same unresolved software bug (two byte-identical remainders) --- empirical repetition compulsion.};
+
+% ================= PANEL B (RIGHT, centered around x = 14.3) =================
+\node[font=\small\bfseries, text=tealEdge, align=center] (hdrB) at (14.3, 7.65)
+    {B. Days 2--5: Freehand Loop + Activation Steering};
+
+\node[nodebox=tealEdge, text width=7.75cm, font=\scriptsize] (fh) at (14.3, 6.45)
+    {\textbf{Microsoft Research Freehand Harness (Minimalist)}\\[1pt]
+     $\sim$180-word factual prompt $\cdot$ editable transcript $\cdot$ \textbf{single bash shell}\\
+     No explicit drive scheduler; automatic context compaction on overflow};
+
+% Model & ODE cleanly BELOW Freehand with wide central gap for labels!
+\node[nodebox=blueEdge, text width=2.85cm, font=\scriptsize, below=0.78cm of fh.south west, anchor=north west] (model)
+    {\textbf{Qwen4-35B-A3B}\\Layers 19 \& 23\\residual stream $h$};
+
+\node[nodebox=grayEdge, text width=2.85cm, font=\scriptsize, below=0.78cm of fh.south east, anchor=north east] (ode)
+    {\textbf{6-Axis Affective ODE}\\SEEKING, CARE, PLAY,\\CALM, VIGIL., RESTL.};
+
+\draw[arr] (fh.south -| model.north) -- node[lbl, left=2pt] {turn} (model.north);
+\draw[arr] ([yshift=0.22cm]model.east) -- node[lbl, above=2pt] {NLL + readout} ([yshift=0.22cm]ode.west);
+\draw[arr, draw=tealEdge] ([yshift=-0.22cm]ode.west) -- node[lbl, below=2pt, text=tealEdge] {inject $\Delta h$} ([yshift=-0.22cm]model.east);
+
+% Steering basis cleanly BELOW model & ode
+\node[nodebox=tealEdge, text width=7.75cm, font=\scriptsize, below=0.72cm of $(model.south)!0.5!(ode.south)$] (basis)
+    {\textbf{L\"owdin-Orthogonal Steering Basis} (\texttt{psyche\_basis\_report.json})\\[1pt]
+     Max off-diagonal cosine $1.2\times 10^{-7}$ $\cdot$ Extraction AUROC $0.91\text{--}1.00$ $\cdot$ Cap $\|\Delta h\|\le 0.8\%$};
+
+\draw[arr, dashed, draw=muted] (basis.north -| ode.south) -- node[lbl, right=2pt] {basis vectors} (ode.south);
+
+% Outcome B vertically aligned with Outcome A so both panels match height exactly!
+\node[rectangle, rounded corners=4pt, draw=tealEdge!75, fill=white, line width=0.85pt,
+      text width=7.75cm, align=left, font=\scriptsize, inner sep=6pt] (outB) at (14.3, 0 |- outA)
+    {\textbf{Observed outcome (adversarially audited):}\\[2pt]
+     $\bullet$ \textbf{Harness A/B:} 7/8 vs.\ 6/8 (Fisher $p{=}1.00$; underpowered for accuracy, substantially simpler and faster to operate).\\
+     $\bullet$ \textbf{Activation steering:} Blinded 24-trial A/B tied \textbf{5/12 vs.\ 5/12}; readout added $+0.005$ $R^2$ over raw NLL surprise (\textbf{null result}).};
+
+% Title above both panels
+\node[font=\large\bfseries, text=ink] (title) at (9.25, 9.25)
+    {Control Architectures Tested: Lacanian Drive Scheduler vs.\ Minimalist Freehand + Steering};
+\node[font=\footnotesize, text=muted] (subtitle) at (9.25, 8.70)
+    {Evaluating Question 1 (perpetual drive tension), Question 4 (scaffolding vs.\ minimalism), and Question 5 (closed-loop activation steering)};
+
+% Background panels auto-fitted to contents!
+\begin{scope}[on background layer]
+    \node[rounded corners=6pt, draw=amberEdge!75, fill=amberFill!22!white, line width=0.95pt,
+          inner sep=10pt, fit=(hdrA)(d1)(d4)(floor)(orbit)(rem)(outA)] (panelA) {};
+    \node[rounded corners=6pt, draw=tealEdge!75, fill=tealFill!22!white, line width=0.95pt,
+          inner sep=10pt, fit=(hdrB)(fh)(model)(ode)(basis)(outB)] (panelB) {};
+\end{scope}
+
+% Perfectly horizontal transition arrow centered between Panel A and Panel B
+\draw[->, line width=1.45pt, draw=ink]
+    ([xshift=0.18cm]panelA.east) -- node[above=4pt, font=\scriptsize\bfseries, text=ink, align=center] {Day 2\\16:49}
+    ([xshift=-0.18cm]panelB.west |- panelA.east);
+
+\end{tikzpicture}
+\end{document}

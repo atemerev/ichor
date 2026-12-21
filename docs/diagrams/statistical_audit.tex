@@ -1,0 +1,177 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{backgrounds,fit}
+
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+\definecolor{blueEdge}{HTML}{2563EB}
+\definecolor{tealEdge}{HTML}{0F766E}
+\definecolor{amberEdge}{HTML}{B45309}
+\definecolor{redEdge}{HTML}{B91C1C}
+\definecolor{grayEdge}{HTML}{94A3B8}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+
+% ================= LEFT PANEL: 102-Q Score Trajectory =================
+\begin{axis}[
+    name=leftplot,
+    at={(0,0)},
+    width=8.2cm,
+    height=5.6cm,
+    title={\footnotesize\bfseries A. Canonical 102-Question Suite (\texttt{frontier-full.csv}, $T{=}0.6$)},
+    title style={yshift=3pt, text=ink},
+    ylabel={\footnotesize Correct items (out of 102)},
+    ylabel style={text=ink},
+    ymin=20, ymax=58,
+    xmin=0.45, xmax=6.55,
+    xtick={1,2,3,4,5,6},
+    xticklabels={
+        \texttt{star\_r2},
+        \texttt{merged\_all},
+        \texttt{clean\_r12},
+        \texttt{oracle\_1234},
+        \texttt{oracle\_1235},
+        \texttt{arch\_v4b}
+    },
+    xticklabel style={rotate=24, anchor=east, font=\scriptsize, text=ink},
+    ytick={25,30,35,40,45,50,55},
+    yticklabel style={font=\scriptsize, text=muted},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    axis line style={draw=ink!70},
+    clip=false
+]
+% Reference band: Tuesday ref 40/102 exact 95% Wilson CI [30.9, 49.9]
+\fill[blueEdge!10] (axis cs:0.45, 30.9) rectangle (axis cs:6.55, 49.9);
+\draw[blueEdge!55, dashed, line width=0.75pt] (axis cs:0.45, 40) -- (axis cs:6.55, 40);
+\node[font=\tiny, text=blueEdge, anchor=west] at (axis cs:0.55, 51.6) {Tuesday ref.\ 95\% Wilson CI [30.9, 49.9]};
+
+% Exact asymmetric 95% Wilson CIs:
+% 40 -> [30.9, 49.9] (-9.1, +9.9)
+% 37 -> [28.2, 46.9] (-8.8, +9.9)
+% 42 -> [32.8, 51.9] (-9.2, +9.9)
+% 44 -> [34.6, 53.9] (-9.4, +9.9)
+\addplot[
+    color=ink,
+    line width=1.15pt,
+    mark=*,
+    mark size=2.4pt,
+    mark options={fill=blueEdge, draw=ink},
+    error bars/.cd,
+        y dir=both,
+        y explicit,
+        error bar style={line width=0.8pt, draw=ink!65},
+        error mark options={rotate=90, mark size=2.5pt, line width=0.8pt}
+] table[x=x, y=y, y error minus=yminus, y error plus=yplus] {
+x  y   yminus  yplus
+1  40  9.1     9.9
+2  40  9.1     9.9
+3  37  8.8     9.9
+4  40  9.1     9.9
+5  42  9.2     9.9
+6  44  9.4     9.9
+};
+
+% Clean non-overlapping value labels
+\node[font=\scriptsize\bfseries, text=ink, above right=1.5pt] at (axis cs:1, 40) {40};
+\node[font=\scriptsize\bfseries, text=ink, above right=1.5pt] at (axis cs:2, 40) {40};
+\node[font=\scriptsize\bfseries, text=redEdge, above right=1.5pt] at (axis cs:3, 37) {37};
+\node[font=\scriptsize\bfseries, text=ink, above right=1.5pt] at (axis cs:4, 40) {40};
+\node[font=\scriptsize\bfseries, text=ink, above right=1.5pt] at (axis cs:5, 42) {42};
+\node[font=\scriptsize\bfseries, text=blueEdge, above left=1.5pt] at (axis cs:6, 44) {44};
+
+% Annotation box cleanly wrapped onto 2 lines INSIDE Panel A!
+\node[rectangle, rounded corners=3pt, draw=redEdge!75, fill=white, inner sep=3.5pt,
+      font=\scriptsize, align=left, anchor=south west] at (axis cs:0.62, 20.8)
+    {\textbf{Paired \texttt{merged\_all} $\rightarrow$ \texttt{arch\_v4b}:} +13 / $-$9 (net +4)\\
+     \textbf{Exact McNemar $p{=}0.52$} (not statistically significant)};
+\end{axis}
+
+% ================= RIGHT PANEL: -log10(p) rightward bars (intuitive!) =================
+\begin{axis}[
+    name=rightplot,
+    at={(12.2cm,0)},
+    width=7.1cm,
+    height=5.6cm,
+    xbar,
+    title={\footnotesize\bfseries B. Evidence Strength ($-\log_{10} p$, Exact Two-Sided)},
+    title style={yshift=3pt, text=ink},
+    xlabel={\footnotesize Exact two-sided $p$-value (right = stronger evidence)},
+    xlabel style={text=ink},
+    xmin=0, xmax=4.75,
+    xtick={0, 0.699, 1.301, 2.0, 3.0, 4.0},
+    xticklabels={$1.0$, $0.2$, $0.05$, $0.01$, $10^{-3}$, $10^{-4}$},
+    xticklabel style={font=\scriptsize, text=muted},
+    ytick={1,2,3,4,5,6,7,8},
+    yticklabels={
+        {Steering A/B (5/12 vs.\ 5/12)},
+        {Freehand A/B (7/8 vs.\ 6/8)},
+        {102-Q RSI (40$\rightarrow$44, +13/$-$9)},
+        {Curiosity LoRA (5/12$\rightarrow$8/12)},
+        {Follow-through (9/12$\rightarrow$12/12)},
+        {Abliteration (7/20$\rightarrow$0/20)},
+        {Oracle Consult (0/6$\rightarrow$6/6)*},
+        {De-CCP LoRA (6/16$\rightarrow$16/16)}
+    },
+    yticklabel style={font=\scriptsize, text=ink},
+    bar width=8pt,
+    xmajorgrids=true,
+    grid style={dashed, gray!30},
+    axis line style={draw=ink!70},
+    enlarge y limits=0.10,
+    clip=false
+]
+% Vertical alpha = 0.05 threshold line at -log10(0.05) = 1.301
+\draw[redEdge, dashed, line width=1.0pt] (axis cs:1.301, 0.35) -- (axis cs:1.301, 8.65);
+\node[font=\tiny\bfseries, text=redEdge, anchor=south] at (axis cs:1.301, 8.68) {$p{=}0.05$};
+
+% Statistically significant (p < 0.01, teal) — bar shift=0pt centers dead-on ytick!
+\addplot[fill=tealEdge!78, draw=tealEdge, bar shift=0pt] coordinates {
+    (3.699, 8)
+    (2.658, 7)
+    (2.081, 6)
+};
+
+% Non-significant / underpowered (p > 0.20, amber) — bar shift=0pt centers dead-on ytick!
+\addplot[fill=amberEdge!60, draw=amberEdge, bar shift=0pt] coordinates {
+    (0.663, 5)
+    (0.383, 4)
+    (0.281, 3)
+    (0.04,  2)
+    (0.04,  1)
+};
+
+% Clean inline p-value labels to the right of every bar!
+\node[font=\tiny\bfseries, text=tealEdge, anchor=west] at (axis cs:3.75, 8) {$p{=}0.0002$};
+\node[font=\tiny\bfseries, text=tealEdge, anchor=west] at (axis cs:2.71, 7) {$p{=}0.002$};
+\node[font=\tiny\bfseries, text=tealEdge, anchor=west] at (axis cs:2.13, 6) {$p{=}0.008$};
+\node[font=\tiny, text=amberEdge, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.70, 5) {$p{=}0.22$};
+\node[font=\tiny, text=amberEdge, anchor=west] at (axis cs:0.43, 4) {$p{=}0.41$};
+\node[font=\tiny, text=amberEdge, anchor=west] at (axis cs:0.33, 3) {$p{=}0.52$};
+\node[font=\tiny, text=amberEdge, anchor=west] at (axis cs:0.09, 2) {$p{=}1.00$};
+\node[font=\tiny, text=amberEdge, anchor=west] at (axis cs:0.09, 1) {$p{=}1.00$};
+\end{axis}
+
+% Title & subtitle centered across full figure
+\node[font=\large\bfseries, text=ink] (title) at (9.1, 6.2)
+    {Adversarial Statistical Audit of Stage 1 Quantitative Claims};
+\node[font=\footnotesize, text=muted] (subtitle) at (9.1, 5.68)
+    {Exact paired McNemar and two-sided Fisher tests separating statistically reliable weight edits from evaluation noise};
+
+% Footnote cleanly below both axes
+\node[font=\tiny, text=muted, anchor=west] (foot) at (-1.1, -1.55)
+    {*Oracle consultation evaluated on 6-item internal probe (not an external benchmark). Left error bars: exact asymmetric 95\% Wilson CIs. Right bars: $-\log_{10}(p)$ (longer = stronger evidence).};
+
+% White canvas
+\begin{scope}[on background layer]
+    \node[fill=white, inner sep=12pt, fit=(title)(subtitle)(leftplot.outer south west)(rightplot.outer north east)(foot)] {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

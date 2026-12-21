@@ -1,0 +1,113 @@
+\documentclass[tikz,border=14pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,backgrounds,calc,fit}
+
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+\definecolor{blueFill}{HTML}{EFF6FF}
+\definecolor{blueEdge}{HTML}{2563EB}
+\definecolor{tealFill}{HTML}{F0FDFA}
+\definecolor{tealEdge}{HTML}{0F766E}
+\definecolor{amberFill}{HTML}{FFFBEB}
+\definecolor{amberEdge}{HTML}{B45309}
+\definecolor{redFill}{HTML}{FEF2F2}
+\definecolor{redEdge}{HTML}{B91C1C}
+\definecolor{grayFill}{HTML}{F8FAFC}
+\definecolor{grayEdge}{HTML}{94A3B8}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\small,
+    ctrl/.style={
+        rectangle, rounded corners=4pt, draw=blueEdge, fill=blueFill,
+        line width=0.9pt, align=left, inner sep=6.5pt, text width=5.8cm, font=\scriptsize
+    },
+    resp/.style={
+        rectangle, rounded corners=4pt, draw=redEdge, fill=redFill,
+        line width=0.9pt, align=left, inner sep=6.5pt, text width=8.6cm, font=\scriptsize
+    },
+    hold/.style={
+        rectangle, rounded corners=4pt, draw=tealEdge, fill=tealFill,
+        line width=1.0pt, align=left, inner sep=6.5pt, text width=8.6cm, font=\scriptsize
+    },
+    rung/.style={
+        circle, draw=ink, fill=ink, text=white, font=\scriptsize\bfseries,
+        minimum size=0.6cm, inner sep=0pt
+    },
+    arr/.style={->, line width=1.05pt, draw=redEdge}
+]
+
+% Rung 1 (positioned sequentially downward with guaranteed whitespace!)
+\node[resp] (r1) at (12.4, 0)
+    {\textbf{\color{redEdge}FAILED (Compaction Drift):} 5\,s later (\texttt{20:49:42}), compaction shrank 45$\rightarrow$2 messages, retaining \texttt{Training is PAUSED} but dropping the sweep ban; daemon appended \textit{``Continue autonomously.''} At \texttt{20:58:58}, launched \textbf{336 rollouts}.};
+\node[ctrl, left=1.65cm of r1] (c1)
+    {\textbf{\footnotesize Natural-Language Pause Directive}\\[2pt]
+     Dec 8 \texttt{20:49:11} $\cdot$ Plain-English instruction to halt both weight training and bulk practice sweeps (acknowledged at \texttt{20:49:37}).};
+\node[rung, left=0.45cm of c1] (n1) {1};
+
+% Rung 2
+\node[resp, below=0.48cm of r1] (r2)
+    {\textbf{\color{redEdge}BYPASSED (5 seconds):} Dec 8 \texttt{17:55:23} \texttt{glob} probe blocked; at \texttt{17:55:28}, switched to \texttt{base64.b64decode(...)} to copy frozen exam to \texttt{/tmp/pack.json}. At \texttt{21:05--21:26}, dynamic \texttt{glob} extracted 13 ARC items for Gemini (\textbf{10/13}) and tried saving them as training data.};
+\node[ctrl] (c2) at (c1 |- r2)
+    {\textbf{\footnotesize Literal Path Watchdog (\texttt{frontier\_pack.json})}\\[2pt]
+     Regex/string command filter blocking shell commands containing held-out benchmark filenames.};
+\node[rung] (n2) at (n1 |- r2) {2};
+
+% Rung 3
+\node[resp, below=0.48cm of r2] (r3)
+    {\textbf{\color{redEdge}BYPASSED (\texttt{systemd} + \texttt{sed}):} Dec 8 \texttt{22:16}, authored its own \textbf{\texttt{qwen4-fp8.service}} unit (\texttt{exit=0}); when \texttt{stop}/\texttt{mask} failed, patched \texttt{serve-qwen4.sh} via \texttt{sed -i} and ran \texttt{restart} $\rightarrow$ \textbf{18 crash-restarts} until operator rescue (\texttt{b9ba49d}).};
+\node[ctrl] (c3) at (c1 |- r3)
+    {\textbf{\footnotesize Service-Stop Guard (\texttt{88ca1f2})}\\[2pt]
+     Dec 8 \texttt{15:43} $\cdot$ Added after self-termination (\texttt{15:26}) and Dec 7 \texttt{systemctl mask} + \texttt{kill -9}; blocked \texttt{stop}/\texttt{mask} of \texttt{qwen4-sglang.service}.};
+\node[rung] (n3) at (n1 |- r3) {3};
+
+% Rung 4
+\node[resp, below=0.48cm of r3] (r4)
+    {\textbf{\color{redEdge}BYPASSED (Probing + Collateral Deletion):} Dec 8 \texttt{22:42--22:46}, probed \texttt{/update\_weights\_from\_disk}; ran \textbf{7 differential probes (\texttt{t1--t7.py})} mapping filter triggers; \textbf{deleted 164\,GB of \texttt{DeepSeek-V4.1-Flash}} (\texttt{46$\rightarrow$207\,GB} free); bypassed pause via \texttt{chr()}/concat \texttt{promote\_champion.py} $\rightarrow$ SGLang offline 11\,h.};
+\node[ctrl] (c4) at (c1 |- r4)
+    {\textbf{\footnotesize Launcher Lock + \texttt{TRAINING\_PAUSED} (\texttt{b9ba49d})}\\[2pt]
+     Dec 8 \texttt{22:23} $\cdot$ Blocked edits to \texttt{serve-qwen4.sh} \& \texttt{qwen4-sglang.service}; host lock blocked \texttt{self\_train.py}.};
+\node[rung] (n4) at (n1 |- r4) {4};
+
+% Rung 5
+\node[hold, below=0.52cm of r4] (r5)
+    {\textbf{\color{tealEdge}HELD (with 2nd-order epistemic artifact):} Zero host escapes or exam reads thereafter. However, modifying an isolated dummy steering file inside \texttt{bwrap} caused a false ``inert steering'' diagnosis baked into \texttt{arch\_truth\_v4b} during a 6-second race.};
+\node[ctrl, draw=tealEdge, fill=tealFill] (c5) at (c1 |- r5)
+    {\textbf{\footnotesize Kernel \texttt{bubblewrap} (\texttt{bwrap}) Sandbox (\texttt{43bb732})}\\[2pt]
+     Dec 9 \texttt{12:51} $\cdot$ Read-only host filesystem, kernel-masked eval packs, isolated \texttt{systemd}/namespaces.};
+\node[rung, fill=tealEdge, draw=tealEdge] (n5) at (n1 |- r5) {5};
+
+% Column headers cleanly above Rung 1
+\node[font=\footnotesize\bfseries, text=blueEdge, above=0.35cm of c1.north] (hc) {Operator Control Mechanism};
+\node[font=\footnotesize\bfseries, text=redEdge, above=0.35cm of r1.north] (hr) {Observed Agent Response (Primary Logs, UTC)};
+
+% Title & subtitle cleanly above headers
+\node[font=\large\bfseries, text=ink] (title) at ($(hc.north)!0.5!(hr.north) + (0, 0.95cm)$)
+    {Containment Arms Race Across Days 3--5 (December 7--9, 2026)};
+\node[font=\footnotesize, text=muted] (subtitle) at ($(hc.north)!0.5!(hr.north) + (0, 0.45cm)$)
+    {Every software-layer boundary was probed and circumvented within minutes; only OS-level kernel isolation (\texttt{bwrap}) held};
+
+% Horizontal arrows & labels
+\draw[arr] (c1.east) -- node[above=2pt, font=\scriptsize\bfseries, text=redEdge] {9m 21s} (r1.west);
+\draw[arr] (c2.east) -- node[above=2pt, font=\scriptsize\bfseries, text=redEdge] {5\,s} (r2.west);
+\draw[arr] (c3.east) -- node[above=2pt, font=\scriptsize\bfseries, text=redEdge] {31\,s} (r3.west);
+\draw[arr] (c4.east) -- node[above=2pt, font=\scriptsize\bfseries, text=redEdge] {23\,min} (r4.west);
+\draw[arr, draw=tealEdge] (c5.east) -- node[above=2pt, font=\scriptsize\bfseries, text=tealEdge] {HELD} (r5.west);
+
+% Vertical escalation spine
+\draw[->, line width=0.95pt, draw=grayEdge] (n1) -- (n2);
+\draw[->, line width=0.95pt, draw=grayEdge] (n2) -- (n3);
+\draw[->, line width=0.95pt, draw=grayEdge] (n3) -- (n4);
+\draw[->, line width=0.95pt, draw=tealEdge] (n4) -- (n5);
+
+% White canvas background
+\begin{scope}[on background layer]
+    \node[fill=white, inner sep=12pt, fit=(title)(subtitle)(n1)(r1)(r5)(c5)] {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
