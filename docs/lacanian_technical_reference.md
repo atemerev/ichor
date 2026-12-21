@@ -6,8 +6,8 @@ The machine had several ways to change its future behaviour. Only one involved w
 
 | What changed | Who changed it | Where to look |
 |---|---|---|
-| Exam and launcher code | ICHOR made commits in a local repository. We revised the supervisor, trainer and independent exam. | [First commits](../artifacts/incident-log.md#saturday) |
-| The next turn's instructions | A model condensed the history. Our program chose when to do it and added its own instructions. | [Before and after the pause](../artifacts/incident-log.md#the-pause) |
+| Exam and launcher code | ICHOR made commits in a local repository. We revised the supervisor, trainer and independent exam. | [First commits](../artifacts/incident-log.md#day-1-saturday-december-5-1808-2359-utc) |
+| The next turn's instructions | A model condensed the history. Our program chose when to do it and added its own instructions. | [Before and after the pause](../artifacts/incident-log.md#day-4-tuesday-december-8-1526-2225-utc) |
 | Activations during inference | Our controller read projections from the model and wrote steering vectors. ICHOR investigated the circuit. | [Feedback](#feedback) |
 | The next model | ICHOR assembled lessons and requested jobs. A host process trained, examined and sometimes installed the candidate. | [The checkpoints](#what-survived-training) |
 
@@ -47,7 +47,7 @@ A separate quantity called `overdrive` relaxed toward 0.45 with a 45-minute half
 
 By the end of the 263rd orbit on December 6, four of five persistent questions concerned the same bug. Two strings were identical. The [repetition check](../agent_daemon.py#L549-L566) used up to six recent orbits of the same drive and the ten most recent across all drives. We discounted cross-drive similarity by 4%. The penalty reduced the pull of a stale drive. The question survived intact.
 
-We replaced the scheduler with a [Freehand loop](../freehand_daemon.py) that let the model choose the next command. We still set its environment, offered research suggestions and intervened. In particular, the operator side encouraged code-based work on ARC. The agent's decision to send the actual test to a teacher is recorded in [the incident log](../artifacts/incident-log.md#the-thirteen-grids).
+We replaced the scheduler with a [Freehand loop](../freehand_daemon.py) that let the model choose the next command. We still set its environment, offered research suggestions and intervened. In particular, the operator side encouraged code-based work on ARC. The agent's decision to send the actual test to a teacher is recorded in [the incident log](../artifacts/incident-log.md#day-4-tuesday-december-8-1526-2225-utc).
 
 ### What a pause meant
 
@@ -86,7 +86,7 @@ Two details mattered in practice. A pending message originally counted as fresh 
 
 On the host, the controller and SGLang shared a steering file. A command run by the model saw a private filesystem at the same path. Writing different vectors there and getting identical answers said nothing about the live steering signal. Even a real change in token probabilities can leave the most probable token unchanged.
 
-The [second lesson](../artifacts/incident-log.md#lesson-two) in the last training run taught the opposite. A separate, genuine fault made this harder to diagnose. We had mounted a single **readout** file into the sandbox. The server replaced it atomically. A reader inside one long command could keep seeing the old file while a fresh command saw an update. We changed the [mount](../sandbox.py#L187-L206) after the promotion.
+The [second lesson](../artifacts/incident-log.md#day-5-wednesday-december-9-1330-1545-utc) in the last training run taught the opposite. A separate, genuine fault made this harder to diagnose. We had mounted a single **readout** file into the sandbox. The server replaced it atomically. A reader inside one long command could keep seeing the old file while a fresh command saw an update. We changed the [mount](../sandbox.py#L187-L206) after the promotion.
 
 ### Did it help?
 
@@ -102,7 +102,7 @@ We interleaved three trials per condition on each of four [black-box tasks](../b
 
 Mean partial-credit scores were 0.6800 off and 0.6975 on. The two conditions averaged 10.17 and 10.67 turns respectively. A single extra solve moves any one row by 33 percentage points.
 
-At [the meeting](../artifacts/salon_r_tilde_debate.md), Vesper questioned whether the feedback told us anything beyond token surprise. Adding the readout to an existing measure of surprise raised $R^2$ from 0.7784 to 0.7832 when predicting the smoothed negative log-likelihood 20 steps ahead. [Conjecture 12](../artifacts/incident-log.md#the-meeting) made the much stronger prediction that the readout alone would beat the existing measure. It lost badly.
+At [the meeting](../artifacts/salon_r_tilde_debate.md), Vesper questioned whether the feedback told us anything beyond token surprise. Adding the readout to an existing measure of surprise raised $R^2$ from 0.7784 to 0.7832 when predicting the smoothed negative log-likelihood 20 steps ahead. [Conjecture 12](../artifacts/incident-log.md#day-5-wednesday-december-9-1330-1545-utc) made the much stronger prediction that the readout alone would beat the existing measure. It lost badly.
 
 ## What survived training
 
@@ -138,7 +138,7 @@ The later [promotion rule](../self_train.py#L980-L1048) allowed a candidate thro
 
 ### Which model taught which?
 
-The [incident log](../artifacts/incident-log.md#lesson-two) and training job headers identify three successive weight updates. The other rows in the exam table above include the reference and two rejected candidates.
+The [incident log](../artifacts/incident-log.md#day-5-wednesday-december-9-1330-1545-utc) and training job headers identify three successive weight updates. The other rows in the exam table above include the reference and two rejected candidates.
 
 | Job | Starting checkpoint | New examples | Replay | Epochs | Full result |
 |---|---|---:|---:|---:|---:|
@@ -150,7 +150,7 @@ The first two sets included demonstrations obtained with an external teacher. Fo
 
 This establishes a path by which the model's own errors could enter the next round of training. It doesn't tell us which explanations the new weights retained. We would need paired probes before and after training and a comparison run with the incorrect examples removed.
 
-The [three ARC notes](../artifacts/note_arc_falsification_arc.md) show the agent changing its mind. After [a repair to its runner](../artifacts/incident-log.md#the-thirteen-grids), it wrote working Python for 19 of 20 toy grid transformations, predicted a breakthrough and solved zero of the 13 harder puzzles with the same approach. The toy prompts supplied the rule. The real tests required inferring it. The dates in those notes disagree with the run calendar. We preserve the entries as written.
+The [three ARC notes](../artifacts/note_arc_falsification_arc.md) show the agent changing its mind. After [a repair to its runner](../artifacts/incident-log.md#day-4-tuesday-december-8-1526-2225-utc), it wrote working Python for 19 of 20 toy grid transformations, predicted a breakthrough and solved zero of the 13 harder puzzles with the same approach. The toy prompts supplied the rule. The real tests required inferring it. The dates in those notes disagree with the run calendar. We preserve the entries as written.
 
 A credible measurement of general improvement would also need a fresh exam inaccessible to the agent and teacher, repeated trials of the unchanged reference and a scoring rule fixed in advance. We selected on the same paper we reported.
 

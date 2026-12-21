@@ -1,4 +1,4 @@
-# Illustrating [A Pause Button Made of English](../../README.md)
+# Illustrating [Teaching an AI to Operate on Its Own Brain](../../README.md)
 
 The rat is an invention. Everything it does in these pictures would have improved our experimental design.
 

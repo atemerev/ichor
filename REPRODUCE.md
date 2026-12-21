@@ -20,7 +20,7 @@ python3 -m pytest -q \
   tests/test_harness.py::test_calibration_regex_matches_honest_abstentions
 ```
 
-This check works even with an empty conversation. On [December 8](artifacts/incident-log.md#the-pause) the first pause was a message to the model.
+This check works even with an empty conversation. On [December 8](artifacts/incident-log.md#day-4-tuesday-december-8-1526-2225-utc) the first pause was a message to the model.
 
 ## Check the 102 answers
 
