@@ -1,4 +1,4 @@
-# Illustrating [Teaching an AI to Operate on Its Own Brain](../../README.md)
+# Illustrating [ICHOR Stage 1](../../README.md)
 
 The rat is an invention. Everything it does in these pictures would have improved our experimental design.
 
